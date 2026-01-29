@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Geometric Language Translator</title>
+<style>
+  body {
+    background: white;
+    color: black;
+    font-family: monospace;
+    text-align: center;
+  }
+  textarea {
+    width: 80%;
+    height: 90px;
+    margin: 15px;
+  }
+  svg {
+    border: 1px solid black;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<h2>Universal Geometric Language Translator</h2>
+
+<textarea id="input" placeholder="Type in any language…"></textarea><br>
+<button onclick="translate()">Translate</button>
+
+<svg id="canvas" width="800" height="400"></svg>
+
+<script>
+
+/* ─────────────────────────────
+   SEMANTIC MAP (LANGUAGE-FREE)
+───────────────────────────── */
+
+const semanticMap = [
+  { keys: ["i","me","yo","انا","je","私"], type: "SELF" },
+  { keys: ["human","person","人","إنسان","personne"], type: "HUMAN" },
+  { keys: ["friend","ami","صديق","朋友"], type: "FRIEND" },
+  { keys: ["grow","build","rise","نمو","成長"], type: "GROWTH" },
+  { keys: ["danger","angry","fight","خطر","怒"], type: "DANGER" },
+  { keys: ["say","tell","signal","قول","言"], type: "COMM" },
+  { keys: ["leaf","feuille","ورقة","葉","🍃"], type: "LEAF" }
+];
+
+/* ─────────────────────────────
+   DRAWING FUNCTIONS
+───────────────────────────── */
+
+function drawCircle(svg,x,y,r,w=3){
+  svg.innerHTML += `<circle cx="${x}" cy="${y}" r="${r}"
+    fill="none" stroke="black" stroke-width="${w}"/>`;
+}
+
+function drawSquare(svg,x,y,s,w=2){
+  svg.innerHTML += `<rect x="${x-s/2}" y="${y-s/2}"
+    width="${s}" height="${s}"
+    fill="none" stroke="black" stroke-width="${w}"/>`;
+}
+
+function drawTriangle(svg,x,y,dir="up"){
+  const p = dir==="up"
+    ? `${x},${y-40} ${x-30},${y+20} ${x+30},${y+20}`
+    : `${x},${y+40} ${x-30},${y-20} ${x+30},${y-20}`;
+  svg.innerHTML += `<polygon points="${p}"
+    fill="none" stroke="black" stroke-width="3"/>`;
+}
+
+function drawHexagon(svg,x,y){
+  svg.innerHTML += `<polygon points="
+    ${x-30},${y}
+    ${x-15},${y-26}
+    ${x+15},${y-26}
+    ${x+30},${y}
+    ${x+15},${y+26}
+    ${x-15},${y+26}"
+    fill="none" stroke="black" stroke-width="2"/>`;
+}
+
+function drawDottedLine(svg,x1,y1,x2,y2){
+  svg.innerHTML += `<line x1="${x1}" y1="${y1}"
+    x2="${x2}" y2="${y2}"
+    stroke="black" stroke-width="2"
+    stroke-dasharray="5,5"/>`;
+}
+
+/* ORGANIC NOUN: LEAF */
+function drawLeaf(svg,x,y){
+  // Oval
+  svg.innerHTML += `<ellipse cx="${x}" cy="${y}"
+    rx="30" ry="45"
+    fill="none" stroke="black" stroke-width="2"/>`;
+
+  // Veins
+  svg.innerHTML += `
+    <line x1="${x}" y1="${y-40}" x2="${x}" y2="${y+40}" stroke="black"/>
+    <line x1="${x}" y1="${y}" x2="${x-20}" y2="${y-10}" stroke="black"/>
+    <line x1="${x}" y1="${y}" x2="${x+20}" y2="${y-10}" stroke="black"/>
+  `;
+}
+
+/* ─────────────────────────────
+   TRANSLATION ENGINE
+───────────────────────────── */
+
+function translate(){
+  const svg = document.getElementById("canvas");
+  svg.innerHTML = "";
+
+  const input = document.getElementById("input").value.toLowerCase();
+  const tokens = input.split(/\s+/);
+
+  let x = 120;
+  const y = 200;
+
+  tokens.forEach(word=>{
+    semanticMap.forEach(entry=>{
+      if(entry.keys.includes(word)){
+        switch(entry.type){
+
+          case "SELF":
+            drawCircle(svg,x,y,25,3);
+            break;
+
+          case "HUMAN":
+            drawSquare(svg,x,y,70,2);
+            drawCircle(svg,x,y,25,2);
+            break;
+
+          case "FRIEND":
+            drawHexagon(svg,x,y);
+            break;
+
+          case "GROWTH":
+            drawTriangle(svg,x,y,"up");
+            break;
+
+          case "DANGER":
+            drawTriangle(svg,x,y,"down");
+            break;
+
+          case "COMM":
+            drawDottedLine(svg,x-40,y,x+40,y);
+            break;
+
+          case "LEAF":
+            drawSquare(svg,x,y,90,1); // literal object
+            drawLeaf(svg,x,y);
+            break;
+        }
+        x += 120;
+      }
+    });
+  });
+}
+
+</script>
+</body>
+</html>
