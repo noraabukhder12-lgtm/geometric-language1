@@ -26,7 +26,7 @@
 <h2>Universal Geometric Language Translator</h2>
 
 <textarea id="input" placeholder="Type in any language…"></textarea><br>
-<button onclick="translate()">Translate</button>
+<button onclick="runTranslator()">Translate</button>
 
 <svg id="canvas" width="800" height="400"></svg>
 
@@ -106,7 +106,7 @@ function drawLeaf(svg,x,y){
    TRANSLATION ENGINE
 ───────────────────────────── */
 
-function translate(){
+function runTranslator(){
   const svg = document.getElementById("canvas");
   svg.innerHTML = "";
 
